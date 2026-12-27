@@ -1024,6 +1024,22 @@
                 }
               }
             }
+          },
+          "payment_method": {
+            "type": "string",
+            "enum": [
+              "demo",
+              "stripe"
+            ]
+          },
+          "payment_status": {
+            "type": "string",
+            "enum": [
+              "demo",
+              "pending",
+              "paid",
+              "expired"
+            ]
           }
         }
       }

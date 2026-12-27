@@ -90,3 +90,13 @@ class CommerceApiTests(TestCase):
     def test_invalid_status_and_content_type(self):
         self.assertEqual(self.client.get(BASE+"orders/?status=unknown").status_code, 400)
         self.assertEqual(self.client.post(BASE+"orders/", {"items": "x"}).status_code, 415)
+
+    def test_api_exposes_payment_state_without_creating_stripe_sessions(self):
+        from .services import create_order
+        key = uuid4()
+        order = create_order(self.user, key, {str(self.p.pk): 1}, Order.PaymentMethod.STRIPE)
+        r = self.client.get(BASE+f"orders/{order.public_id}/")
+        self.assertEqual(r.json()["data"]["payment_method"], "stripe")
+        self.assertEqual(r.json()["data"]["payment_status"], "pending")
+        self.assertEqual(self.checkout(key, {str(self.p.pk): 1}).status_code, 409)
+        self.assertEqual(self.checkout().json()["data"]["payment_status"], "demo")

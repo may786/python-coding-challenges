@@ -113,7 +113,8 @@ def product_data(product):
 
 def order_data(order, *, detail=False):
     result = {"id": str(order.public_id), "status": order.status, "total_cents": order.total_cents,
-              "created_at": order.created_at.isoformat()}
+              "created_at": order.created_at.isoformat(), "payment_method": order.payment_method,
+              "payment_status": order.payment_status}
     if detail:
         result["items"] = [{"product_id": line.product_id, "sku": line.sku, "name": line.name,
                             "quantity": line.quantity, "unit_cents": line.unit_cents}
@@ -188,6 +189,8 @@ def orders(request):
         raise ApiError(str(exc), 422, "validation_error") from None
     # Reject reuse of a key with a changed item set. Existing domain service handles stock and races.
     previous = Order.objects.filter(customer=user, request_key=key).first()
+    if previous and previous.payment_method != Order.PaymentMethod.DEMO:
+        raise ApiError("Idempotency key already used for a Stripe order.", 409, "idempotency_conflict")
     order = create_order(user, key, data["items"])
     actual = {line.product_id: line.quantity for line in order.lines.all()}
     if quantities != actual:

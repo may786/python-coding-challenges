@@ -79,7 +79,7 @@ python manage.py makemigrations --check --dry-run
 python manage.py test
 ```
 
-28 Django tests cover filters, API visibility, CSRF, cart validation, checkout authentication, server prices, unique-key replays, stale keys, transaction rollback, cancellation, historical snapshots, staff access, order ownership, ticket ownership, report aggregates and seed idempotency. GitHub Actions runs these tests alongside existing Python challenges.
+37 Django tests cover filters, API visibility, CSRF, cart validation, checkout authentication, server prices, unique-key replays, stale keys, transaction rollback, cancellation, historical snapshots, staff access, order ownership, ticket ownership, report aggregates and seed idempotency. GitHub Actions runs these tests alongside existing Python challenges.
 
 ## Practice exercises
 
@@ -115,3 +115,7 @@ Set the listener's signing secret in your environment before starting Django. In
 The application creates a pending order and reserves stock atomically. The Stripe session uses the saved server total in AED minor units, stable order metadata and a stable idempotency key. The receipt redirect does not confirm payment. The raw-body signature, test mode, expected session, order reference, app metadata, currency and exact amount must match before a signed paid event changes state. Unpaid Stripe orders cannot enter fulfillment. An authenticated customer's expired unpaid session releases stock exactly once; a late event cannot regress a paid order. The default no-payment demo remains independent.
 
 The integration is exercised by mocked Stripe SDK sessions and locally signed webhook payloads. No real or remote sandbox transaction was executed in CI. The payment setup requires your Stripe test account and webhook configuration. Abandoned reservations without a provider session or unresolved event delivery require staff reconciliation; there is no automatic refund flow, timeout scheduler, or live payment mode. Paid Stripe cancellation is disabled until refunds and reconciliation are implemented. Do not deploy or enable live payments without identity/authorization review, rate limits, logging, webhook retry/recovery, transactional concurrency tests, and operational security assessment.
+
+## Versioned commerce REST API
+
+The [v1 REST API](docs/commerce-api.md) provides 10 operations for session sign-in/out, paginated products, customer-scoped orders, idempotent transactional checkout and staff-only fulfillment. Includes [OpenAPI specification](docs/commerce-openapi.json). API-created orders remain no-payment demonstrations; order responses expose payment state for all orders. The hosted payment initiation and signature-verified webhook endpoints are documented above.

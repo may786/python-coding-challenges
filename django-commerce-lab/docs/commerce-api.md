@@ -34,3 +34,5 @@ The JSON error envelope uses error.code and error.message. Typical response code
 [OpenAPI 3.0 specification](commerce-openapi.json). Run `python manage.py test shop.test_api` for API integration tests.
 
 This is a local educational demo, not a deployed API. Browser-session authentication requires HTTPS and secure cookies for production; add login rate limiting, abuse monitoring, authorization policy audits and database-specific concurrency tests before deployment. Never use real customer credentials or data.
+
+Order responses include payment_method and payment_status. POST /api/v1/orders/ continues to create no-payment demo orders; Stripe test payment initiation is available in the authenticated storefront, and payment confirmation comes from the signed webhook endpoint. A Stripe order cannot be advanced before confirmation.

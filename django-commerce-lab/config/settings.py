@@ -50,3 +50,6 @@ LOGOUT_REDIRECT_URL = "shop:catalog"
 STRIPE_SECRET_KEY = os.environ.get("STRIPE_SECRET_KEY", "")
 STRIPE_WEBHOOK_SECRET = os.environ.get("STRIPE_WEBHOOK_SECRET", "")
 STRIPE_PUBLIC_ORIGIN = os.environ.get("STRIPE_PUBLIC_ORIGIN", "http://127.0.0.1:8000")
+
+# Preserve the existing v1 API JSON CSRF error envelope.
+CSRF_FAILURE_VIEW = "shop.api.csrf_failure"
