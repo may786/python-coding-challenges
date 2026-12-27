@@ -22,7 +22,7 @@ python -m unittest -v
 
 The CI workflow executes the included tests on pushes and pull requests. See the Actions tab for actual run results. This is an AI-assisted original portfolio demonstration or learning project; it uses synthetic data and does not claim production deployment.
 
-Python 3.12; standard library only.
+Python 3.12; standalone coding exercises use the standard library. The separate Django lab has its own dependencies.
 
 ## Advanced data structures and algorithms
 
@@ -30,4 +30,16 @@ Explore the [advanced algorithms lab](algorithms/) for nine original reference i
 
 ```sh
 python -m unittest discover -s algorithms -v
+```
+
+## Django e-commerce projects
+
+[Northline Commerce — Django lab](django-commerce-lab/): four connected original projects covering storefront and checkout, inventory and fulfillment, customer support, and read-only reporting. Includes migrations, session authentication, templates, JSON API, 20 automated tests and extension exercises.
+
+```sh
+cd django-commerce-lab
+python -m pip install -r requirements.txt
+python manage.py migrate
+python manage.py seed_demo
+python manage.py test
 ```

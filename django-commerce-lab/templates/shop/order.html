@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Order | Northline{% endblock %}
+{% block content %}<a href="{% url 'shop:orders' %}">All orders</a><div class="section-heading"><h1>Order receipt</h1><span class="status">{{ order.get_status_display }}</span></div>
+<div class="panel"><p class="muted">{{ order.public_id }} · {{ order.created_at|date:"d M Y, H:i" }}</p>
+<div class="table-wrap"><table><thead><tr><th>Product</th><th>Quantity</th><th>Subtotal</th></tr></thead><tbody>
+{% for line in order.lines.all %}<tr><td>{{ line.name }}<small>{{ line.sku }}</small></td><td>{{ line.quantity }}</td><td>{{ line.subtotal }}</td></tr>{% endfor %}</tbody></table></div>
+<p class="total">{{ order.total }}</p><a href="{% url 'support:create' %}">Need help with this order?</a></div>{% endblock %}

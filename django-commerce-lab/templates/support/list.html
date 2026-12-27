@@ -1,0 +1,4 @@
+{% extends "base.html" %}
+{% block title %}Support | Northline{% endblock %}
+{% block content %}<div class="section-heading"><h1>Your support requests</h1><a class="button" href="{% url 'support:create' %}">New request</a></div><div class="panel"><div class="table-wrap"><table><thead><tr><th>Subject</th><th>Status</th><th>Created</th></tr></thead><tbody>
+{% for ticket in page %}<tr><td><a href="{% url 'support:detail' ticket.pk %}">{{ ticket.subject }}</a></td><td>{{ ticket.get_status_display }}</td><td>{{ ticket.created_at|date:"d M Y" }}</td></tr>{% empty %}<tr><td colspan="3">No requests yet.</td></tr>{% endfor %}</tbody></table></div>{% include "pagination.html" with page=page %}</div>{% endblock %}

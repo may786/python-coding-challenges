@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Support request | Northline{% endblock %}
+{% block content %}<a href="{% url 'support:list' %}">All requests</a><div class="section-heading"><h1>{{ ticket.subject }}</h1><span class="status">{{ ticket.get_status_display }}</span></div><div class="panel">
+{% if ticket.order %}<p><a href="{% url 'shop:order' ticket.order.public_id %}">Related order</a></p>{% endif %}
+<h2>Your message</h2><p class="multiline">{{ ticket.message }}</p>
+<h2>Support response</h2><p class="multiline">{{ ticket.response|default:"Awaiting response." }}</p></div>{% endblock %}

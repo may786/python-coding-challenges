@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}Support queue | Northline{% endblock %}
+{% block content %}<div class="section-heading"><h1>Open support requests</h1><span>{{ page.paginator.count }} pending</span></div>
+<div class="ticket-grid">{% for ticket in page %}<article class="panel"><h2>{{ ticket.subject }}</h2><p class="muted">Request #{{ ticket.id }} · {{ ticket.customer.username }}</p><p class="multiline">{{ ticket.message }}</p>{% if ticket.order %}<p>Related order: {{ ticket.order.public_id }}</p>{% endif %}
+<form method="post" action="{% url 'support:resolve' ticket.pk %}">{% csrf_token %}<label for="response-{{ ticket.id }}">Response</label><textarea id="response-{{ ticket.id }}" name="response" maxlength="2000" rows="3" required></textarea><button type="submit">Resolve request</button></form></article>{% empty %}<p>All caught up. No open requests.</p>{% endfor %}</div>{% include "pagination.html" with page=page %}{% endblock %}
