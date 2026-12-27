@@ -12,6 +12,7 @@ class UpdateCart(forms.Form):
 
 class Checkout(forms.Form):
     key = forms.UUIDField()
+    payment_method = forms.ChoiceField(choices=Order.PaymentMethod.choices, required=False)
 
 
 class StatusChange(forms.Form):

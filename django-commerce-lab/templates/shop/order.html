@@ -4,4 +4,5 @@
 <div class="panel"><p class="muted">{{ order.public_id }} · {{ order.created_at|date:"d M Y, H:i" }}</p>
 <div class="table-wrap"><table><thead><tr><th>Product</th><th>Quantity</th><th>Subtotal</th></tr></thead><tbody>
 {% for line in order.lines.all %}<tr><td>{{ line.name }}<small>{{ line.sku }}</small></td><td>{{ line.quantity }}</td><td>{{ line.subtotal }}</td></tr>{% endfor %}</tbody></table></div>
-<p class="total">{{ order.total }}</p><a href="{% url 'support:create' %}">Need help with this order?</a></div>{% endblock %}
+<p class="total">{{ order.total }}</p><p>Payment method: {{ order.get_payment_method_display }} · {{ order.get_payment_status_display }}</p>
+{% if order.payment_method == 'stripe' and order.payment_status == 'pending' and stripe_enabled %}<form method="post" action="{% url 'shop:payment_start' order.public_id %}">{% csrf_token %}<button type="submit">Open Stripe test Checkout</button></form><p class="muted">After returning, refresh this page to check the webhook-confirmed status.</p>{% endif %}<a href="{% url 'support:create' %}">Need help with this order?</a></div>{% endblock %}

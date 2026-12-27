@@ -36,11 +36,24 @@ class Order(models.Model):
         SHIPPED = "shipped", "Shipped"
         CANCELLED = "cancelled", "Cancelled"
 
+    class PaymentMethod(models.TextChoices):
+        DEMO = "demo", "Demo (no payment)"
+        STRIPE = "stripe", "Stripe test mode"
+
+    class PaymentStatus(models.TextChoices):
+        DEMO = "demo", "No payment collected"
+        PENDING = "pending", "Awaiting payment"
+        PAID = "paid", "Test payment confirmed"
+        EXPIRED = "expired", "Payment session expired"
+
     customer = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="commerce_orders")
     public_id = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     request_key = models.UUIDField(editable=False)
     total_cents = models.PositiveBigIntegerField(default=0)
     status = models.CharField(max_length=12, choices=Status.choices, default=Status.PLACED)
+    payment_method = models.CharField(max_length=10, choices=PaymentMethod.choices, default=PaymentMethod.DEMO)
+    payment_status = models.CharField(max_length=10, choices=PaymentStatus.choices, default=PaymentStatus.DEMO)
+    stripe_session_id = models.CharField(max_length=255, null=True, blank=True, unique=True, editable=False)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

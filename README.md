@@ -34,7 +34,7 @@ python -m unittest discover -s algorithms -v
 
 ## Django e-commerce projects
 
-[Northline Commerce — Django lab](django-commerce-lab/): four connected original projects covering storefront and checkout, inventory and fulfillment, customer support, and read-only reporting. Includes migrations, session authentication, templates, JSON API, 20 automated tests and extension exercises.
+[Northline Commerce — Django lab](django-commerce-lab/): four connected original projects covering storefront and checkout, inventory and fulfillment, customer support, and read-only reporting. Includes migrations, session authentication, templates, JSON API, optional Stripe test-mode Checkout, 28 automated tests and extension exercises.
 
 ```sh
 cd django-commerce-lab

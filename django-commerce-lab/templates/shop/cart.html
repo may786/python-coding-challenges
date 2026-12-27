@@ -6,9 +6,9 @@
 {% for row in rows %}<article class="cart-row"><div><h2>{{ row.product.name|default:"Unavailable product" }}</h2><p>{% if row.available %}Available{% else %}Unavailable — remove or adjust quantity{% endif %}</p><strong>{{ row.subtotal }}</strong></div>
 <form method="post" action="{% url 'shop:update' row.id %}" class="inline-form">{% csrf_token %}<label>Quantity<input type="number" min="0" max="100" value="{{ row.quantity }}" name="quantity" required></label><button type="submit" class="secondary">Update</button></form></article>{% endfor %}
 <p class="muted">Set quantity to 0 to remove an item. Inventory is reserved only at checkout.</p></section>
-<aside class="panel"><h2>Order summary</h2><div class="total">{{ total }}</div><p>Demo order only. No card details or actual payment.</p>
+<aside class="panel"><h2>Order summary</h2><div class="total">{{ total }}</div><p>Demo order or optional Stripe test payment. No real charges.</p>
 {% if not user.is_authenticated %}<a class="button" href="{% url 'login' %}?next={% url 'shop:cart' %}">Sign in to order</a>
-{% elif available %}<form method="post" action="{% url 'shop:checkout' %}">{% csrf_token %}<input type="hidden" name="key" value="{{ key }}"><button type="submit">Place demo order</button></form>
+{% elif available %}<form method="post" action="{% url 'shop:checkout' %}">{% csrf_token %}<input type="hidden" name="key" value="{{ key }}"><label>Payment method<select name="payment_method"><option value="demo">Demo — no payment</option>{% if stripe_enabled %}<option value="stripe">Stripe hosted Checkout (test mode)</option>{% endif %}</select></label><button type="submit">Place order</button></form>
 {% else %}<p>Resolve unavailable products before checkout.</p>{% endif %}</aside></div>
 {% else %}<div class="panel"><p>Your cart is empty.</p><a href="{% url 'shop:catalog' %}" class="button">Browse products</a></div>{% endif %}
 {% endblock %}

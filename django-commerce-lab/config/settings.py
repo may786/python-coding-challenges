@@ -46,5 +46,7 @@ LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "shop:catalog"
 LOGOUT_REDIRECT_URL = "shop:catalog"
 
-# Preserve HTML CSRF failures for pages; return JSON for the versioned API.
-CSRF_FAILURE_VIEW = "shop.api.csrf_failure"
+# Optional sandbox-only payment integration. Never commit credentials.
+STRIPE_SECRET_KEY = os.environ.get("STRIPE_SECRET_KEY", "")
+STRIPE_WEBHOOK_SECRET = os.environ.get("STRIPE_WEBHOOK_SECRET", "")
+STRIPE_PUBLIC_ORIGIN = os.environ.get("STRIPE_PUBLIC_ORIGIN", "http://127.0.0.1:8000")

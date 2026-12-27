@@ -9,6 +9,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_GET, require_POST
 from .forms import AddToCart, Checkout, StatusChange, UpdateCart
 from .models import Order, Product, money
+from .payments import enabled as stripe_enabled
 from .services import ALLOWED_TRANSITIONS, CommerceError, create_order, stock_summary, transition_order
 
 
@@ -107,7 +108,7 @@ def cart_detail(request):
     if "checkout_key" not in request.session:
         request.session["checkout_key"] = str(uuid4())
     return render(request, "shop/cart.html", {"rows": rows, "total": money(total),
-                  "available": valid, "key": request.session["checkout_key"]})
+                  "available": valid, "key": request.session["checkout_key"], "stripe_enabled": stripe_enabled()})
 
 
 @login_required
@@ -118,19 +119,23 @@ def checkout(request):
         messages.error(request, "Refresh the cart before checking out.")
         return redirect("shop:cart")
     key = form.cleaned_data["key"]
+    method = form.cleaned_data["payment_method"] or Order.PaymentMethod.DEMO
     existing = Order.objects.filter(customer=request.user, request_key=key).first()
     if existing:
         return redirect("shop:order", public_id=existing.public_id)
     if str(key) != request.session.get("checkout_key"):
         messages.error(request, "Cart changed; refresh before checkout.")
         return redirect("shop:cart")
+    if method == Order.PaymentMethod.STRIPE and not stripe_enabled():
+        messages.error(request, "Stripe test mode is not configured.")
+        return redirect("shop:cart")
     try:
-        order = create_order(request.user, key, cart_data(request))
+        order = create_order(request.user, key, cart_data(request), method)
     except CommerceError as error:
         messages.error(request, str(error))
         return redirect("shop:cart")
     save_cart(request, {})
-    messages.success(request, "Demo order placed. No payment was collected.")
+    messages.success(request, "Order reserved. No payment has been collected.")
     return redirect("shop:order", public_id=order.public_id)
 
 
@@ -146,7 +151,7 @@ def orders(request):
 @require_GET
 def order_detail(request, public_id):
     order = get_object_or_404(Order.objects.prefetch_related("lines"), customer=request.user, public_id=public_id)
-    return render(request, "shop/order.html", {"order": order})
+    return render(request, "shop/order.html", {"order": order, "stripe_enabled": stripe_enabled()})
 
 
 @staff_member_required
@@ -154,7 +159,14 @@ def order_detail(request, public_id):
 def staff_dashboard(request):
     recent = Order.objects.select_related("customer").all()[:30]
     choices = dict(Order.Status.choices)
-    orders = [{"order": order, "transitions": [(s, choices[s]) for s in sorted(ALLOWED_TRANSITIONS[order.status])]} for order in recent]
+    def transitions(order):
+        allowed = ALLOWED_TRANSITIONS[order.status]
+        if order.payment_method == Order.PaymentMethod.STRIPE:
+            if order.payment_status != Order.PaymentStatus.PAID:
+                return []
+            allowed = allowed - {Order.Status.CANCELLED}
+        return [(s, choices[s]) for s in sorted(allowed)]
+    orders = [{"order": order, "transitions": transitions(order)} for order in recent]
     metrics = stock_summary()
     return render(request, "shop/staff.html", {"metrics": metrics, "orders": orders,
                   "total": money(metrics["noncancelled_cents"])})

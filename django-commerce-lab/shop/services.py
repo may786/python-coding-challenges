@@ -37,15 +37,19 @@ def parse_key(raw):
         raise CommerceError("Checkout key is invalid. Refresh the cart.") from None
 
 
-def create_order(user, request_key, cart):
+def create_order(user, request_key, cart, payment_method=Order.PaymentMethod.DEMO):
     """Create once per user/key. Stock and line prices are resolved server-side."""
     if not user.is_authenticated:
         raise CommerceError("Sign in before checkout.")
+    if payment_method not in Order.PaymentMethod.values:
+        raise CommerceError("Invalid payment method.")
     key = parse_key(request_key)
     try:
         with transaction.atomic():
             existing = Order.objects.filter(customer=user, request_key=key).first()
             if existing is not None:
+                if existing.payment_method != payment_method:
+                    raise CommerceError("Checkout key already used for another payment method.")
                 return existing
             quantities = normalized_cart(cart)
             products = {p.id: p for p in Product.objects.select_for_update().filter(
@@ -54,7 +58,11 @@ def create_order(user, request_key, cart):
                 raise CommerceError("One or more products are unavailable.")
             # Create the unique order before updating stock, in the same transaction.
             total = sum(products[pid].price_cents * quantity for pid, quantity in quantities.items())
-            order = Order.objects.create(customer=user, request_key=key, total_cents=total)
+            if payment_method == Order.PaymentMethod.STRIPE and total <= 0:
+                raise CommerceError("Stripe test checkout requires a positive total.")
+            order = Order.objects.create(customer=user, request_key=key, total_cents=total,
+                payment_method=payment_method, payment_status=(
+                    Order.PaymentStatus.PENDING if payment_method == Order.PaymentMethod.STRIPE else Order.PaymentStatus.DEMO))
             for pid in sorted(quantities):
                 p, quantity = products[pid], quantities[pid]
                 changed = Product.objects.filter(pk=pid, active=True, stock__gte=quantity).update(stock=F("stock") - quantity)
@@ -65,7 +73,7 @@ def create_order(user, request_key, cart):
             return order
     except IntegrityError:
         existing = Order.objects.filter(customer=user, request_key=key).first()
-        if existing is not None:
+        if existing is not None and existing.payment_method == payment_method:
             return existing
         raise
     except OperationalError as error:
@@ -79,6 +87,11 @@ def transition_order(order_id, next_status):
         with transaction.atomic():
             order = Order.objects.select_for_update().get(pk=order_id)
             previous = order.status
+            if order.payment_method == Order.PaymentMethod.STRIPE:
+                if order.payment_status != Order.PaymentStatus.PAID:
+                    raise CommerceError("Await verified Stripe test payment before fulfillment.")
+                if next_status == Order.Status.CANCELLED:
+                    raise CommerceError("Paid Stripe orders need a refund workflow; cancellation is disabled.")
             if next_status not in ALLOWED_TRANSITIONS.get(previous, set()):
                 raise CommerceError("Invalid order status transition.")
             changed = Order.objects.filter(pk=order_id, status=previous).update(status=next_status)

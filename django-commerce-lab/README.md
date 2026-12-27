@@ -1,6 +1,6 @@
 # Northline Commerce — Django e-commerce portfolio lab
 
-Four connected, original AI-assisted Django projects for practical full-stack development. The storefront, inventory reporting, fulfillment administration and help desk use a shared fictional SQLite database. No third-party store source, actual client data, payments or shipping integrations are included.
+Four connected, original AI-assisted Django projects for practical full-stack development. The storefront, inventory reporting, fulfillment administration and help desk use a shared fictional SQLite database. No third-party store source or actual client data are included. Optional Stripe hosted Checkout is test-mode only; no real charges or shipping integrations.
 
 ## Demonstrations
 
@@ -79,7 +79,7 @@ python manage.py makemigrations --check --dry-run
 python manage.py test
 ```
 
-The original 20 Django tests cover filters, API visibility, CSRF, cart validation, checkout authentication, server prices, unique-key replays, stale keys, transaction rollback, cancellation, historical snapshots, staff access, order ownership, ticket ownership, report aggregates and seed idempotency. GitHub Actions runs these tests alongside existing Python challenges.
+28 Django tests cover filters, API visibility, CSRF, cart validation, checkout authentication, server prices, unique-key replays, stale keys, transaction rollback, cancellation, historical snapshots, staff access, order ownership, ticket ownership, report aggregates and seed idempotency. GitHub Actions runs these tests alongside existing Python challenges.
 
 ## Practice exercises
 
@@ -94,8 +94,24 @@ Use the reference implementation as a starting point. Each item is an **extensio
 
 ## Limitations
 
-This is a local educational application, not a production store. It has no actual payments, checkout tax, shipping, address collection, external email, refunds, registration or deployment. Staff accounts are trusted to access the operational queues. SQLite is appropriate for this demo; concurrent inventory operations require further database-specific tests before production (SQLite may return a busy error). Templates are exercised via Django's test client; no production load, accessibility or browser visual audit is claimed.
+This is a local educational application, not a production store. It has no live payments, checkout tax, shipping, address collection, external email, refunds, registration or deployment. Staff accounts are trusted to access the operational queues. SQLite is appropriate for this demo; concurrent inventory operations require further database-specific tests before production (SQLite may return a busy error). Templates are exercised via Django's test client; no production load, accessibility or browser visual audit is claimed.
 
-## Versioned commerce REST API
+## Stripe hosted Checkout — optional test mode
 
-The [v1 REST API](docs/commerce-api.md) provides 10 operations for session sign-in/out, paginated products, customer-scoped orders, idempotent transactional checkout and staff-only fulfillment. Includes [OpenAPI specification](docs/commerce-openapi.json) and 8 dedicated API test methods. Existing read-only product route and web pages remain available.
+The local demo works with no payment credentials. For Stripe sandbox testing, set environment variables **without committing them**:
+
+- `STRIPE_SECRET_KEY`: your own Stripe test-mode secret key (must begin with `sk_test_`).
+- `STRIPE_WEBHOOK_SECRET`: the signing secret from the **test** webhook listener (must begin with `whsec_`).
+- `STRIPE_PUBLIC_ORIGIN`: e.g. `http://127.0.0.1:8000`.
+
+Create the local database with `python manage.py migrate`. After configuring the Stripe CLI in your sandbox, forward the following events to the Django endpoint:
+
+```sh
+stripe listen --events checkout.session.completed,checkout.session.async_payment_succeeded,checkout.session.expired --forward-to http://127.0.0.1:8000/payments/webhook/
+```
+
+Set the listener's signing secret in your environment before starting Django. In the cart, select **Stripe hosted Checkout (test mode)**, place the order and open the hosted payment page from the receipt. Use only a Stripe-provided test payment method and fictional data. No card fields are hosted or stored by this application.
+
+The application creates a pending order and reserves stock atomically. The Stripe session uses the saved server total in AED minor units, stable order metadata and a stable idempotency key. The receipt redirect does not confirm payment. The raw-body signature, test mode, expected session, order reference, app metadata, currency and exact amount must match before a signed paid event changes state. Unpaid Stripe orders cannot enter fulfillment. An authenticated customer's expired unpaid session releases stock exactly once; a late event cannot regress a paid order. The default no-payment demo remains independent.
+
+The integration is exercised by mocked Stripe SDK sessions and locally signed webhook payloads. No real or remote sandbox transaction was executed in CI. The payment setup requires your Stripe test account and webhook configuration. Abandoned reservations without a provider session or unresolved event delivery require staff reconciliation; there is no automatic refund flow, timeout scheduler, or live payment mode. Paid Stripe cancellation is disabled until refunds and reconciliation are implemented. Do not deploy or enable live payments without identity/authorization review, rate limits, logging, webhook retry/recovery, transactional concurrency tests, and operational security assessment.

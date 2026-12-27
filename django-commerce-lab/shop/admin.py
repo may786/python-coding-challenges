@@ -23,10 +23,10 @@ class OrderLineInline(admin.TabularInline):
 
 @admin.register(Order)
 class OrderAdmin(admin.ModelAdmin):
-    list_display = ("public_id", "customer", "status", "total_cents", "created_at")
+    list_display = ("public_id", "customer", "status", "payment_method", "payment_status", "total_cents", "created_at")
     list_filter = ("status",)
     inlines = [OrderLineInline]
-    readonly_fields = ("customer", "public_id", "request_key", "status", "total_cents", "created_at")
+    readonly_fields = ("customer", "public_id", "request_key", "status", "payment_method", "payment_status", "total_cents", "created_at")
     def has_add_permission(self, request):
         return False
     def has_delete_permission(self, request, obj=None):
