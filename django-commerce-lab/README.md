@@ -79,7 +79,7 @@ python manage.py makemigrations --check --dry-run
 python manage.py test
 ```
 
-20 Django tests cover filters, API visibility, CSRF, cart validation, checkout authentication, server prices, unique-key replays, stale keys, transaction rollback, cancellation, historical snapshots, staff access, order ownership, ticket ownership, report aggregates and seed idempotency. GitHub Actions runs these tests alongside existing Python challenges.
+The original 20 Django tests cover filters, API visibility, CSRF, cart validation, checkout authentication, server prices, unique-key replays, stale keys, transaction rollback, cancellation, historical snapshots, staff access, order ownership, ticket ownership, report aggregates and seed idempotency. GitHub Actions runs these tests alongside existing Python challenges.
 
 ## Practice exercises
 
@@ -95,3 +95,7 @@ Use the reference implementation as a starting point. Each item is an **extensio
 ## Limitations
 
 This is a local educational application, not a production store. It has no actual payments, checkout tax, shipping, address collection, external email, refunds, registration or deployment. Staff accounts are trusted to access the operational queues. SQLite is appropriate for this demo; concurrent inventory operations require further database-specific tests before production (SQLite may return a busy error). Templates are exercised via Django's test client; no production load, accessibility or browser visual audit is claimed.
+
+## Versioned commerce REST API
+
+The [v1 REST API](docs/commerce-api.md) provides 10 operations for session sign-in/out, paginated products, customer-scoped orders, idempotent transactional checkout and staff-only fulfillment. Includes [OpenAPI specification](docs/commerce-openapi.json) and 8 dedicated API test methods. Existing read-only product route and web pages remain available.

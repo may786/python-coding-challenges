@@ -43,3 +43,7 @@ python manage.py migrate
 python manage.py seed_demo
 python manage.py test
 ```
+
+## Versioned Django REST API
+
+[Commerce API documentation and OpenAPI schema](django-commerce-lab/docs/commerce-api.md) — 10 operations including session authentication, product search, checkout with idempotency keys, ownership-protected order history, and staff status updates. Eight dedicated integration test methods.

@@ -45,3 +45,6 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "shop:catalog"
 LOGOUT_REDIRECT_URL = "shop:catalog"
+
+# Preserve HTML CSRF failures for pages; return JSON for the versioned API.
+CSRF_FAILURE_VIEW = "shop.api.csrf_failure"
